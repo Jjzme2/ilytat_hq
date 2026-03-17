@@ -34,53 +34,68 @@ export default defineEventHandler(async (event) => {
             firestoreUsersMap.set(doc.id, doc.data())
         })
 
-        const enrichedUsers = await Promise.all(listResult.users.map(async user => {
-            const claims = user.customClaims || {}
-            const firestoreData = firestoreUsersMap.get(user.uid) || {}
+        // Map users requiring employeeIds by tenant to batch transactions
+        const usersNeedingEmployeeIdByTenant = new Map<string, any[]>();
+        const parsedUsers = listResult.users.map(user => {
+             const claims = user.customClaims || {}
+             const firestoreData = firestoreUsersMap.get(user.uid) || {}
+             const tenantId = firestoreData.tenantId || claims.tenantId || null
+             const role = claims.role || firestoreData.role || 'member'
+             let employeeId = firestoreData.employeeId || null
 
-            // Priority: Firestore > Claims > Default
-            const tenantId = firestoreData.tenantId || claims.tenantId || null
-            const role = claims.role || firestoreData.role || 'member'
-            let employeeId = firestoreData.employeeId || null
+             const enriched = {
+                 uid: user.uid,
+                 email: user.email || '',
+                 displayName: user.displayName || firestoreData.displayName || '',
+                 role: role,
+                 tenantId: tenantId,
+                 employeeId: employeeId,
+                 lastSignInTime: user.metadata.lastSignInTime || '',
+                 creationTime: user.metadata.creationTime || '',
+                 disabled: user.disabled,
+                 forcePasswordReset: claims.forcePasswordReset || false,
+                 photoURL: user.photoURL || firestoreData.photoURL || ''
+             };
 
-            // Auto-assign employeeId if missing and we have a tenant
-            if (!employeeId && tenantId) {
-                try {
-                    const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
-                    await db.runTransaction(async (transaction) => {
-                        const metaDoc = await transaction.get(tenantMetaRef)
-                        let nextId = 1
-                        if (metaDoc.exists) {
-                            nextId = (metaDoc.data()?.lastEmployeeId || 0) + 1
-                        }
-                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId }, { merge: true })
+             if (!employeeId && tenantId) {
+                 if (!usersNeedingEmployeeIdByTenant.has(tenantId)) {
+                     usersNeedingEmployeeIdByTenant.set(tenantId, []);
+                 }
+                 usersNeedingEmployeeIdByTenant.get(tenantId)!.push(enriched);
+             }
 
-                        // Update user doc in transaction
+             return enriched;
+        });
+
+        // ⚡ Bolt: Batch employee ID assignments per tenant to avoid N+1 queries/transactions and counter contention.
+        await Promise.all(Array.from(usersNeedingEmployeeIdByTenant.entries()).map(async ([tenantId, users]) => {
+            try {
+                const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
+                let assignedStartId = 0;
+                await db.runTransaction(async (transaction) => {
+                    const metaDoc = await transaction.get(tenantMetaRef)
+                    let nextId = metaDoc.exists ? (metaDoc.data()?.lastEmployeeId || 0) + 1 : 1
+                    assignedStartId = nextId;
+
+                    // Note: We intentionally avoid setting user.employeeId here to ensure local state
+                    // isn't updated if the transaction retries and fails later.
+                    users.forEach(user => {
                         const userRef = db.collection('users').doc(user.uid)
                         transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
-                        employeeId = nextId
+                        nextId++
                     })
-                } catch (err) {
-                    console.error(`Failed to auto-assign employeeId for ${user.uid}:`, err)
-                }
+                    transaction.set(tenantMetaRef, { lastEmployeeId: nextId - 1 }, { merge: true })
+                })
+                // Only after the transaction fully commits do we update the local in-memory records.
+                users.forEach(user => {
+                    user.employeeId = assignedStartId++;
+                });
+            } catch (err) {
+                console.error(`Failed to auto-assign employeeIds for tenant ${tenantId}:`, err)
             }
+        }));
 
-            return {
-                uid: user.uid,
-                email: user.email || '',
-                displayName: user.displayName || firestoreData.displayName || '',
-                role: role,
-                tenantId: tenantId,
-                employeeId: employeeId,
-                lastSignInTime: user.metadata.lastSignInTime || '',
-                creationTime: user.metadata.creationTime || '',
-                disabled: user.disabled,
-                forcePasswordReset: claims.forcePasswordReset || false,
-                photoURL: user.photoURL || firestoreData.photoURL || ''
-            }
-        }))
-
-        return enrichedUsers
+        return parsedUsers
     } catch (e: any) {
         console.error('[API] Failed to list users:', e.message)
         throw createError({
