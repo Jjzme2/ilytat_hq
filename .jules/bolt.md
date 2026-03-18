@@ -1,3 +1,3 @@
-## 2026-02-12 - O(N^2) Command Registration
-**Learning:** The command palette used `array.find()` to prevent duplicates during registration. Since commands are registered one by one in a loop (especially from quick launch links), this created an O(N^2) initialization bottleneck.
-**Action:** Always use a `Set<string>` for ID tracking when registering items in a potentially large list, ensuring O(1) lookup and O(N) total initialization time.
+## 2024-03-18 - Avoid N+1 transaction contention in loops
+**Learning:** Running `db.runTransaction` concurrently inside a `Promise.all(...map(...))` creates severe contention and transaction retries/failures when they all try to read and update the same counter document (e.g., assigning incrementing `employeeId` to users in the same `tenantId`).
+**Action:** Group items by their parent scope (like `tenantId`) and run a single transaction per group to process all updates in one atomic batch.
