@@ -91,7 +91,7 @@
             <!-- Document Paper -->
             <div class="flex-1 overflow-y-auto bg-zinc-500/20 p-8">
                 <div class="max-w-[210mm] mx-auto min-h-[297mm] bg-white shadow-lg p-[20mm] text-black">
-                     <div class="whitespace-pre-wrap font-serif text-sm leading-relaxed" v-html="previewContent"></div>
+                     <div class="whitespace-pre-wrap font-serif text-sm leading-relaxed" v-html="DOMPurify.sanitize(previewContent)"></div>
                 </div>
             </div>
         </div>
@@ -100,6 +100,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
+import DOMPurify from 'isomorphic-dompurify';
 import { documentTemplates, DocumentTemplateModel } from '../../../config/documentTemplates';
 
 
