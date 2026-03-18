@@ -1,8 +1,5 @@
-## 2024-05-22 - [Missing Authentication in Document API]
-**Vulnerability:** The `server/api/docs` endpoints (GET, POST, DELETE) lacked authentication checks, allowing unrestricted access to sensitive document storage (R2 bucket).
-**Learning:** Nuxt server routes do not inherit authentication automatically. `server/utils/adminAuth.ts` exists but was not utilized in these endpoints.
-**Prevention:** Always invoke `verifyAdminToken(event)` at the beginning of `defineEventHandler` for any API route that handles sensitive data or operations.
-## 2026-02-13 - [Critical] Unprotected S3 Proxy Endpoint
-**Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
-**Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
-**Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+## 2024-05-19 - SSR XSS Sanitization Bypass
+
+**Vulnerability:** XSS (Cross-Site Scripting) vulnerabilities existed due to direct rendering of user-controlled input (`previewContent` and `selectedMessage.body`) via Vue's `v-html` directive in `app/components/documents/DocumentCreator.vue` and `app/pages/inbox.vue`. An initial attempt to fix this with standard `dompurify` created a critical SSR bypass.
+**Learning:** In a Nuxt (SSR) environment, standard `dompurify` requires a browser `window` object to parse and sanitize HTML. When executed on the server during Server-Side Rendering (Node.js), `DOMPurify.sanitize()` silently skips sanitization and returns the raw, un-sanitized string. The Nuxt server then renders and delivers the malicious HTML payload to the client, entirely defeating the security fix and leaving the XSS exploitable on the initial page load.
+**Prevention:** Always use `isomorphic-dompurify` instead of `dompurify` when sanitizing HTML for `v-html` in SSR-enabled Vue applications (like Nuxt). `isomorphic-dompurify` polyfills JSDOM on the server, ensuring sanitization occurs correctly during both SSR and client-side hydration.
