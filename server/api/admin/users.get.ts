@@ -34,35 +34,22 @@ export default defineEventHandler(async (event) => {
             firestoreUsersMap.set(doc.id, doc.data())
         })
 
-        const enrichedUsers = await Promise.all(listResult.users.map(async user => {
+        // Group users missing an employeeId by tenantId
+        const usersNeedingEmployeeId = new Map<string, Array<{ uid: string }>>()
+        const intermediateUsers = listResult.users.map(user => {
             const claims = user.customClaims || {}
             const firestoreData = firestoreUsersMap.get(user.uid) || {}
 
             // Priority: Firestore > Claims > Default
             const tenantId = firestoreData.tenantId || claims.tenantId || null
             const role = claims.role || firestoreData.role || 'member'
-            let employeeId = firestoreData.employeeId || null
+            const employeeId = firestoreData.employeeId || null
 
-            // Auto-assign employeeId if missing and we have a tenant
             if (!employeeId && tenantId) {
-                try {
-                    const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
-                    await db.runTransaction(async (transaction) => {
-                        const metaDoc = await transaction.get(tenantMetaRef)
-                        let nextId = 1
-                        if (metaDoc.exists) {
-                            nextId = (metaDoc.data()?.lastEmployeeId || 0) + 1
-                        }
-                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId }, { merge: true })
-
-                        // Update user doc in transaction
-                        const userRef = db.collection('users').doc(user.uid)
-                        transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
-                        employeeId = nextId
-                    })
-                } catch (err) {
-                    console.error(`Failed to auto-assign employeeId for ${user.uid}:`, err)
+                if (!usersNeedingEmployeeId.has(tenantId)) {
+                    usersNeedingEmployeeId.set(tenantId, [])
                 }
+                usersNeedingEmployeeId.get(tenantId)!.push({ uid: user.uid })
             }
 
             return {
@@ -71,13 +58,50 @@ export default defineEventHandler(async (event) => {
                 displayName: user.displayName || firestoreData.displayName || '',
                 role: role,
                 tenantId: tenantId,
-                employeeId: employeeId,
+                employeeId: employeeId, // May be null initially
                 lastSignInTime: user.metadata.lastSignInTime || '',
                 creationTime: user.metadata.creationTime || '',
                 disabled: user.disabled,
                 forcePasswordReset: claims.forcePasswordReset || false,
                 photoURL: user.photoURL || firestoreData.photoURL || ''
             }
+        })
+
+        // Process missing employeeIds grouped by tenantId to prevent N+1 transaction contention
+        const assignedEmployeeIds = new Map<string, number>() // map uid -> employeeId
+
+        await Promise.all(Array.from(usersNeedingEmployeeId.entries()).map(async ([tenantId, usersList]) => {
+            try {
+                const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
+                await db.runTransaction(async (transaction) => {
+                    const metaDoc = await transaction.get(tenantMetaRef)
+                    let nextId = 1
+                    if (metaDoc.exists) {
+                        nextId = (metaDoc.data()?.lastEmployeeId || 0) + 1
+                    }
+
+                    // Assign IDs and update user docs within the same transaction
+                    const lastId = nextId + usersList.length - 1
+
+                    usersList.forEach((user, index) => {
+                        const assignedId = nextId + index
+                        const userRef = db.collection('users').doc(user.uid)
+                        transaction.set(userRef, { employeeId: assignedId, tenantId }, { merge: true })
+                        assignedEmployeeIds.set(user.uid, assignedId)
+                    })
+
+                    // Update counter once per tenant
+                    transaction.set(tenantMetaRef, { lastEmployeeId: lastId }, { merge: true })
+                })
+            } catch (err) {
+                console.error(`Failed to auto-assign employeeIds for tenant ${tenantId}:`, err)
+            }
+        }))
+
+        // Finalize enriched users with assigned employeeIds
+        const enrichedUsers = intermediateUsers.map(user => ({
+            ...user,
+            employeeId: user.employeeId || assignedEmployeeIds.get(user.uid) || null
         }))
 
         return enrichedUsers
