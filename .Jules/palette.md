@@ -1,5 +1,3 @@
-## PALETTE'S JOURNAL - CRITICAL LEARNINGS ONLY
-
-## 2026-02-13 - Accessible Login Forms
-**Learning:** Adding explicit `for`/`id` associations and `aria-describedby` for error messages ensures screen reader users can navigate login forms confidently. The `aria-pressed` state on password toggles provides critical context often missed in visual-only implementations.
-**Action:** Audit all form inputs for label association and ensure dynamic error messages are announced via `aria-live`.
+## 2024-03-20 - Toggle Switches Accessibility
+**Learning:** Found custom toggle switches built with `<button>` elements in Settings (`app/pages/settings.vue`) that lack proper ARIA attributes (`role="switch"`, `aria-checked`, `aria-label`). Without these, screen readers just announce them as generic buttons without their current state or purpose.
+**Action:** When creating or finding custom toggle switch buttons, ensure they have `role="switch"`, an appropriate `aria-label` (or `aria-labelledby`), dynamic `aria-checked` binding representing their state, `aria-hidden="true"` on inner visual-only elements, and visible focus states.
