@@ -6,3 +6,7 @@
 **Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
 **Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
 **Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+## 2026-03-22 - [Critical] Unprotected Admin Seed Endpoint
+**Vulnerability:** The `server/api/admin/seed.ts` endpoint allowed any unauthenticated user to run Firebase data migrations and write to the database.
+**Learning:** Nuxt API routes, even those placed under the `server/api/admin/` folder, do not inherit any path-based authentication or authorization automatically.
+**Prevention:** Always enforce authorization checks like `verifyAdminAccess(event)` inside `defineEventHandler` for admin-only utility routes, instead of only calling initialization methods like `ensureAdminInitialized()`.
