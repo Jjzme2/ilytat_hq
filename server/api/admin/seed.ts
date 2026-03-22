@@ -2,13 +2,14 @@ import { defineEventHandler } from 'h3';
 import { runMigration } from '../../../AI/Migrations/20260210_InitialSeed';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { ensureAdminInitialized } from '../../utils/adminAuth';
+import { verifyAdminAccess } from '../../utils/adminAuth';
 
 // Initialize Firebase Admin SDK
 // This runs on the server (Nitro)
 
 export default defineEventHandler(async (event) => {
-    ensureAdminInitialized();
+    // SECURITY: Ensure user is authenticated and is an admin
+    await verifyAdminAccess(event);
 
     try {
         const db = getFirestore();
