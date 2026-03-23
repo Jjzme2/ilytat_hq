@@ -34,50 +34,84 @@ export default defineEventHandler(async (event) => {
             firestoreUsersMap.set(doc.id, doc.data())
         })
 
-        const enrichedUsers = await Promise.all(listResult.users.map(async user => {
+        // First pass: extract data and identify users needing employee IDs
+        const usersToProcess = listResult.users.map(user => {
             const claims = user.customClaims || {}
             const firestoreData = firestoreUsersMap.get(user.uid) || {}
-
-            // Priority: Firestore > Claims > Default
             const tenantId = firestoreData.tenantId || claims.tenantId || null
             const role = claims.role || firestoreData.role || 'member'
-            let employeeId = firestoreData.employeeId || null
+            const employeeId = firestoreData.employeeId || null
 
-            // Auto-assign employeeId if missing and we have a tenant
-            if (!employeeId && tenantId) {
-                try {
-                    const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
+            return {
+                user,
+                claims,
+                firestoreData,
+                tenantId,
+                role,
+                employeeId,
+                needsId: !employeeId && tenantId
+            }
+        })
+
+        // Group users needing IDs by tenantId to batch transactions
+        const needsIdByTenant = new Map<string, typeof usersToProcess>()
+        for (const item of usersToProcess) {
+            if (item.needsId && item.tenantId) {
+                if (!needsIdByTenant.has(item.tenantId)) {
+                    needsIdByTenant.set(item.tenantId, [])
+                }
+                needsIdByTenant.get(item.tenantId)!.push(item)
+            }
+        }
+
+        // Process batch assignment of employee IDs per tenant
+        for (const [tenantId, tenantUsers] of needsIdByTenant.entries()) {
+            try {
+                const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
+
+                // Firestore transactions have a hard limit of 500 writes.
+                // We reserve 1 write for the counter update, leaving 499 for user updates.
+                const MAX_USERS_PER_BATCH = 499;
+
+                for (let i = 0; i < tenantUsers.length; i += MAX_USERS_PER_BATCH) {
+                    const batchUsers = tenantUsers.slice(i, i + MAX_USERS_PER_BATCH);
+
                     await db.runTransaction(async (transaction) => {
                         const metaDoc = await transaction.get(tenantMetaRef)
                         let nextId = 1
                         if (metaDoc.exists) {
                             nextId = (metaDoc.data()?.lastEmployeeId || 0) + 1
                         }
-                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId }, { merge: true })
 
-                        // Update user doc in transaction
-                        const userRef = db.collection('users').doc(user.uid)
-                        transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
-                        employeeId = nextId
+                        // Assign IDs sequentially to all users in this batch
+                        for (const item of batchUsers) {
+                            item.employeeId = nextId
+                            const userRef = db.collection('users').doc(item.user.uid)
+                            transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
+                            nextId++
+                        }
+
+                        // Update the counter once for the batch
+                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId - 1 }, { merge: true })
                     })
-                } catch (err) {
-                    console.error(`Failed to auto-assign employeeId for ${user.uid}:`, err)
                 }
+            } catch (err) {
+                console.error(`Failed to auto-assign employeeIds for tenant ${tenantId}:`, err)
             }
+        }
 
-            return {
-                uid: user.uid,
-                email: user.email || '',
-                displayName: user.displayName || firestoreData.displayName || '',
-                role: role,
-                tenantId: tenantId,
-                employeeId: employeeId,
-                lastSignInTime: user.metadata.lastSignInTime || '',
-                creationTime: user.metadata.creationTime || '',
-                disabled: user.disabled,
-                forcePasswordReset: claims.forcePasswordReset || false,
-                photoURL: user.photoURL || firestoreData.photoURL || ''
-            }
+        const enrichedUsers = usersToProcess.map(item => ({
+            uid: item.user.uid,
+            email: item.user.email || '',
+            displayName: item.user.displayName || item.firestoreData.displayName || '',
+            role: item.role,
+            tenantId: item.tenantId,
+            employeeId: item.employeeId,
+            lastSignInTime: item.user.metadata.lastSignInTime || '',
+            creationTime: item.user.metadata.creationTime || '',
+            disabled: item.user.disabled,
+            forcePasswordReset: item.claims.forcePasswordReset || false,
+            photoURL: item.user.photoURL || item.firestoreData.photoURL || ''
         }))
 
         return enrichedUsers
