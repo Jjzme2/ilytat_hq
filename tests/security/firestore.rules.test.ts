@@ -61,6 +61,14 @@ describe('Firestore Security Rules', () => {
             const bob = testEnv.authenticatedContext('bob', { tenantId: 'tenant-2' });
             await assertSecurityFails(bob.firestore().doc('tenants/tenant-1').get(), 'Non-tenant member read tenant data');
         });
+
+        it('should deny access if tenantId is missing (fail-open check)', async () => {
+            const alice = testEnv.authenticatedContext('alice', { tenantId: 'tenant-1' });
+            await assertSecurityFails(alice.firestore().collection('projects').add({
+                name: 'Project 1 without tenantId'
+                // tenantId is explicitly missing here
+            }), 'Tenant member bypassed isolation with missing tenantId');
+        });
     });
 
     describe('Projects Collection', () => {
