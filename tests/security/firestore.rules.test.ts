@@ -112,12 +112,12 @@ describe('Firestore Security Rules', () => {
 
     describe('Users Collection', () => {
         it('should allow user to write their own document', async () => {
-            const alice = testEnv.authenticatedContext('alice');
+            const alice = testEnv.authenticatedContext('alice', { roles: ['user'], email: 'alice@example.com' });
             await assertSucceeds(alice.firestore().doc('users/alice').set({ name: 'Alice' }));
         });
 
         it('should deny user from writing another user document', async () => {
-            const alice = testEnv.authenticatedContext('alice');
+            const alice = testEnv.authenticatedContext('alice', { roles: ['user'], email: 'alice@example.com' });
             await assertSecurityFails(alice.firestore().doc('users/bob').set({ name: 'Bob' }), 'User wrote to another user profile');
         });
 
