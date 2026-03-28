@@ -1,3 +1,5 @@
+vi.mock('../../utils/adminAuth', () => ({ verifyAdminToken: vi.fn(), verifyAdminAccess: vi.fn(), ensureAdminInitialized: vi.fn() }));
+vi.mock('h3', () => ({ getHeader: vi.fn(), createError: vi.fn(e => e), defineEventHandler: vi.fn(fn => fn), getQuery: vi.fn(), setResponseHeader: vi.fn(), sendStream: vi.fn() }));
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Mock AWS SDK
@@ -21,7 +23,7 @@ const createError = vi.fn((err) => err)
 const setResponseHeader = vi.fn()
 const sendStream = vi.fn()
 const defineEventHandler = vi.fn((handler) => handler)
-const verifyAdminToken = vi.fn()
+import { verifyAdminToken } from '../../utils/adminAuth'
 
 vi.stubGlobal('useRuntimeConfig', useRuntimeConfig)
 vi.stubGlobal('getQuery', getQuery)
@@ -29,7 +31,7 @@ vi.stubGlobal('createError', createError)
 vi.stubGlobal('defineEventHandler', defineEventHandler)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 vi.stubGlobal('sendStream', sendStream)
-vi.stubGlobal('verifyAdminToken', verifyAdminToken)
+
 
 describe('GET /api/docs', () => {
   let docsGetHandler: any
