@@ -6,3 +6,7 @@
 **Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
 **Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
 **Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+## 2025-02-28 - [XSS] Fix v-html Vulnerability with isomorphic-dompurify
+**Vulnerability:** Found `v-html` usages exposing the app to Cross-Site Scripting (XSS) in `app/pages/inbox.vue` and `app/components/documents/DocumentCreator.vue`. User-provided or external data was rendered directly as raw HTML without sanitization.
+**Learning:** Nuxt / SSR environments crash when using the standard `dompurify` package since it requires a `window` object.
+**Prevention:** Always use `isomorphic-dompurify` to sanitize inputs before passing them to `v-html` directives to ensure safe rendering in both server and client environments.
