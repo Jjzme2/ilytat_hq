@@ -67,8 +67,8 @@
                         <div class="bg-zinc-900 border border-white/10 rounded-2xl w-full max-w-7xl h-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
                              <div class="flex justify-between items-center p-4 border-b border-white/5 bg-zinc-900">
                                 <h3 class="text-lg font-bold text-white">{{ isEditMode ? 'Edit Document' : 'Create New Document' }}</h3>
-                                <button @click="showDocForm = false" class="text-zinc-500 hover:text-white">
-                                    <span class="i-ph-x-bold text-xl"></span>
+                                <button @click="showDocForm = false" class="text-zinc-500 hover:text-white" aria-label="Close document creator" title="Close document creator">
+                                    <span class="i-ph-x-bold text-xl" aria-hidden="true"></span>
                                 </button>
                             </div>
                             
@@ -355,8 +355,8 @@
                                 <span class="text-[10px] text-zinc-600">{{ formatDate(viewingDocument.createdAt) }}</span>
                             </div>
                         </div>
-                        <button @click="isViewModalOpen = false" class="text-zinc-500 hover:text-white transition-colors">
-                            <span class="i-ph-x text-xl"></span>
+                        <button @click="isViewModalOpen = false" class="text-zinc-500 hover:text-white transition-colors" aria-label="Close document preview" title="Close document preview">
+                            <span class="i-ph-x text-xl" aria-hidden="true"></span>
                         </button>
                     </div>
                     <div class="p-4 bg-black/20 border border-white/5 rounded-xl">
