@@ -697,7 +697,23 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+// ⚡ Bolt: Performance Optimization - Subtask Memoization
+// 💡 What: Replaced O(N) array filter inside template rendering with a pre-computed O(1) Map lookup.
+// 🎯 Why: `getSubtasks` is called inside a v-for loop for every top-level task. The original implementation traversed the entire `tasks.value` array for each top-level task, creating an O(N * M) bottleneck during re-renders.
+// 📊 Impact: Reduces subtask lookup time from O(N) to O(1), preventing unnecessary re-calculations and potential rendering lag as the project grows.
+const subtasksByParentId = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            if (!map.has(t.parentTaskId)) {
+                map.set(t.parentTaskId, []);
+            }
+            map.get(t.parentTaskId)!.push(t);
+        }
+    }
+    return map;
+});
+const getSubtasks = (parentId: string) => subtasksByParentId.value.get(parentId) || [];
 
 // --- Init ---
 onMounted(async () => {
