@@ -39,16 +39,13 @@
                         <span :class="[
                             'text-xs px-2 py-1 rounded-full border',
                             project.statusColor
-                           project.statusColor
                         ]">
-                            {{ project.formattedStatus }}
                             {{ project.formattedStatus }}
                         </span>
                     </div>
 
                     <h3 class="text-lg font-semibold text-zinc-100 pr-20 truncate">{{ project.name }}</h3>
-                    <p class="text-sm text-zinc-500 mt-2 line-clamp-2 h-10">{{ project.description || 'No description
-                        provided.' }}</p>
+                    <p class="text-sm text-zinc-500 mt-2 line-clamp-2 h-10">{{ project.description || 'No description provided.' }}</p>
 
                     <!-- Meta Info -->
                     <div class="mt-6 flex items-center justify-between text-xs text-zinc-500">
@@ -92,22 +89,22 @@
 
                     <form @submit.prevent="handleCreate" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Project Name</label>
-                            <input v-model="newProjectForm.name" type="text" required
-                                class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                            <label for="projectName" class="block text-xs font-medium text-zinc-400 mb-1">Project Name</label>
+                            <input id="projectName" v-model="newProjectForm.name" type="text" required
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-all"
                                 placeholder="e.g. Q4 Marketing Campaign" />
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-zinc-400 mb-1">Description</label>
-                            <textarea v-model="newProjectForm.description" rows="3"
-                                class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                            <label for="projectDescription" class="block text-xs font-medium text-zinc-400 mb-1">Description</label>
+                            <textarea id="projectDescription" v-model="newProjectForm.description" rows="3"
+                                class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-all"
                                 placeholder="Brief overview of the project..."></textarea>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1">Priority</label>
-                                <select v-model="newProjectForm.priority"
-                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500">
+                                <label for="projectPriority" class="block text-xs font-medium text-zinc-400 mb-1">Priority</label>
+                                <select id="projectPriority" v-model="newProjectForm.priority"
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-all">
                                     <option :value="Priority.LOW">Low</option>
                                     <option :value="Priority.MEDIUM">Medium</option>
                                     <option :value="Priority.HIGH">High</option>
@@ -115,19 +112,19 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-zinc-400 mb-1">Deadline</label>
-                                <input v-model="newProjectForm.deadline" type="date"
-                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500" />
+                                <label for="projectDeadline" class="block text-xs font-medium text-zinc-400 mb-1">Deadline</label>
+                                <input id="projectDeadline" v-model="newProjectForm.deadline" type="date"
+                                    class="w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-all" />
                             </div>
                         </div>
 
                         <div class="flex justify-end gap-3 mt-6">
                             <button type="button" @click="isCreateModalOpen = false"
-                                class="px-4 py-2 text-sm text-zinc-400 hover:text-white transition-colors">
+                                class="px-4 py-2 text-sm text-zinc-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 rounded-lg">
                                 Cancel
                             </button>
                             <button type="submit" :disabled="isCreating"
-                                class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50">
+                                class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900">
                                 {{ isCreating ? 'Creating...' : 'Create Project' }}
                             </button>
                         </div>
