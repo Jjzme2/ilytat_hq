@@ -30,7 +30,7 @@
             </div>
 
             <!-- Projects Grid -->
-            <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div v-else-if="projects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div v-for="project in formattedProjects" :key="project.id"
                     @click="router.push(`/projects/${project.id}`)"
                     class="group relative bg-zinc-900/40 border border-white/5 hover:border-blue-500/30 rounded-xl p-5 cursor-pointer transition-all hover:bg-zinc-900/60">
@@ -39,16 +39,13 @@
                         <span :class="[
                             'text-xs px-2 py-1 rounded-full border',
                             project.statusColor
-                           project.statusColor
                         ]">
-                            {{ project.formattedStatus }}
                             {{ project.formattedStatus }}
                         </span>
                     </div>
 
                     <h3 class="text-lg font-semibold text-zinc-100 pr-20 truncate">{{ project.name }}</h3>
-                    <p class="text-sm text-zinc-500 mt-2 line-clamp-2 h-10">{{ project.description || 'No description
-                        provided.' }}</p>
+                    <p class="text-sm text-zinc-500 mt-2 line-clamp-2 h-10">{{ project.description || 'No description provided.' }}</p>
 
                     <!-- Meta Info -->
                     <div class="mt-6 flex items-center justify-between text-xs text-zinc-500">
@@ -70,16 +67,16 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Empty State -->
-                <div v-if="projects.length === 0"
-                    class="col-span-full flex flex-col items-center justify-center h-64 border-2 border-dashed border-zinc-800 rounded-xl text-zinc-500">
-                    <span class="i-ph-projector-screen text-4xl mb-4 opacity-50"></span>
-                    <p>No active projects found</p>
-                    <button @click="openCreateModal" class="mt-4 text-blue-400 hover:text-blue-300 text-sm">
-                        Create your first project
-                    </button>
-                </div>
+            <!-- Empty State -->
+            <div v-else
+                class="col-span-full flex flex-col items-center justify-center h-64 border-2 border-dashed border-zinc-800 rounded-xl text-zinc-500">
+                <span class="i-ph-projector-screen text-4xl mb-4 opacity-50"></span>
+                <p>No active projects found</p>
+                <button @click="openCreateModal" class="mt-4 text-blue-400 hover:text-blue-300 text-sm">
+                    Create your first project
+                </button>
             </div>
         </main>
 
