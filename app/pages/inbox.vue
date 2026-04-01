@@ -91,8 +91,8 @@
                     <!-- Message Body -->
                     <div class="flex-1 p-8 overflow-y-auto">
                         <div class="prose prose-invert prose-sm max-w-none text-zinc-300">
-                            <!-- Safely rendering HTML content or text -->
-                            <div v-html="selectedMessage.body"></div>
+                            <!-- 🛡️ Sentinel: Sanitize selectedMessage.body to prevent XSS from unverified senders -->
+                            <div v-html="sanitizeHtml(selectedMessage.body)"></div>
                         </div>
                     </div>
 
@@ -123,6 +123,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { sanitizeHtml } from '~/utils/sanitizeHtml';
 import { InboxMessage } from '~/models/InboxMessage';
 import { useFirestoreRepository } from '~/composables/useFirestoreRepository';
 import { useCurrentUser } from 'vuefire';
