@@ -12,13 +12,9 @@ import { getAuth } from 'firebase-admin/auth'
 import { verifyAdminAccess, ensureAdminInitialized } from '../../utils/adminAuth'
 
 export default defineEventHandler(async (event) => {
-    try {
-        await verifyAdminAccess(event)
-    } catch {
-        // Local dev fallback
-    }
-
     ensureAdminInitialized()
+    await verifyAdminAccess(event)
+
     const auth = getAuth()
 
     const body = await readBody(event)
