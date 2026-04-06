@@ -14,13 +14,9 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { verifyAdminAccess, ensureAdminInitialized } from '../../utils/adminAuth'
 
 export default defineEventHandler(async (event) => {
-    try {
-        await verifyAdminAccess(event)
-    } catch {
-        // Local dev fallback
-    }
-
     ensureAdminInitialized()
+    await verifyAdminAccess(event)
+
     const auth = getAuth()
     const db = getFirestore()
 
