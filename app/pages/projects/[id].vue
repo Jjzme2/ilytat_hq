@@ -697,7 +697,24 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt: Performance Optimization
+// Why: Previously, getSubtasks() performed an O(N) array filter for every parent task,
+// resulting in an O(N^2) rendering bottleneck when the task list is large.
+// How: We pre-compute a Map grouping subtasks by parentTaskId in O(N) time.
+// Impact: Reduces getSubtasks() to an O(1) lookup, preventing costly re-renders.
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            const list = map.get(t.parentTaskId) || [];
+            list.push(t);
+            map.set(t.parentTaskId, list);
+        }
+    }
+    return map;
+});
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || [];
 
 // --- Init ---
 onMounted(async () => {
