@@ -25,6 +25,7 @@
                          <span class="absolute left-3 top-2.5 i-ph-magnifying-glass text-zinc-500"></span>
                          <input 
                             type="text" 
+                            aria-label="Search messages"
                             placeholder="Search messages..." 
                             class="w-full bg-black/40 border border-white/10 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500/50 transition-colors"
                         />
@@ -42,13 +43,14 @@
                          No messages found.
                      </div>
                      <!-- Message Items -->
-                     <div 
+                     <button
                         v-else
                         v-for="message in messages" 
                         :key="message.id"
                         @click="selectMessage(message)"
-                        class="p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors group"
+                        class="p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-inset"
                         :class="{'bg-blue-500/5 border-l-2 border-l-blue-500': selectedMessage?.id === message.id}"
+                        :aria-current="selectedMessage?.id === message.id ? 'true' : 'false'"
                      >
                         <div class="flex justify-between items-start mb-1">
                             <span class="font-medium text-zinc-200 text-sm">{{ message.from || 'System' }}</span>
@@ -59,7 +61,7 @@
                         <p class="text-xs text-zinc-500 line-clamp-2 mt-1">
                             {{ message.body }}
                         </p>
-                     </div>
+                     </button>
                  </div>
             </div>
 
@@ -78,11 +80,11 @@
                                 </div>
                             </div>
                             <div class="flex gap-2 text-zinc-500">
-                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white" title="Archive">
-                                    <span class="i-ph-archive"></span>
+                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-blue-500" title="Archive" aria-label="Archive message">
+                                    <span class="i-ph-archive" aria-hidden="true"></span>
                                 </button>
-                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white" title="Delete">
-                                    <span class="i-ph-trash"></span>
+                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-blue-500" title="Delete" aria-label="Delete message">
+                                    <span class="i-ph-trash" aria-hidden="true"></span>
                                 </button>
                             </div>
                         </div>
