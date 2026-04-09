@@ -22,7 +22,7 @@
                 <div class="flex items-start justify-between">
                     <div>
                         <div class="flex items-center gap-2 mb-2">
-                             <button @click="router.push('/projects')" class="text-zinc-500 hover:text-white transition-colors">
+                             <button @click="router.push('/projects')" aria-label="Return to Command Center" class="text-zinc-500 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
                                 <span class="i-ph-arrow-left text-xl"></span>
                             </button>
                             <span class="text-xs font-mono text-zinc-500 uppercase tracking-widest">Project</span>
@@ -190,8 +190,8 @@
                                         </select>
                                         <button 
                                             @click="handleDeleteGoal(goal.id)" 
-                                            class="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-all p-1"
-                                            title="Delete goal"
+                                            class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-red-400 hover:text-red-300 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                                            aria-label="Delete goal" title="Delete goal"
                                         >
                                             <span class="i-ph-trash text-sm"></span>
                                         </button>
@@ -287,15 +287,15 @@
                                         <div class="flex items-center gap-2 ml-4">
                                             <button
                                                 @click="toggleSubtaskForm(task.id)"
-                                                class="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-blue-400 transition-all p-1"
-                                                title="Add subtask"
+                                                class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-zinc-400 hover:text-blue-400 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                                                aria-label="Add subtask" title="Add subtask"
                                             >
                                                 <span class="i-ph-plus text-sm"></span>
                                             </button>
                                             <button 
                                                 @click="handleDeleteTask(task.id)" 
-                                                class="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-all p-1"
-                                                title="Delete task"
+                                                class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-red-400 hover:text-red-300 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                                                aria-label="Delete task" title="Delete task"
                                             >
                                                 <span class="i-ph-trash text-sm"></span>
                                             </button>
@@ -337,7 +337,7 @@
                                             <span :class="['text-sm flex-1', sub.isCompleted ? 'text-zinc-500 line-through' : 'text-zinc-300']">{{ sub.title }}</span>
                                             <button 
                                                 @click="handleDeleteTask(sub.id)" 
-                                                class="opacity-0 group-hover/sub:opacity-100 text-red-400 hover:text-red-300 transition-all p-1"
+                                                class="opacity-0 group-hover/sub:opacity-100 focus-visible:opacity-100 text-red-400 hover:text-red-300 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" aria-label="Delete subtask" title="Delete subtask"
                                             >
                                                 <span class="i-ph-trash text-[10px]"></span>
                                             </button>
@@ -405,8 +405,8 @@
                                     <h3 class="text-white font-medium">{{ note.title }}</h3>
                                     <button 
                                         @click="handleDeleteNote(note.id)" 
-                                        class="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-all p-1"
-                                        title="Delete note"
+                                        class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-red-400 hover:text-red-300 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                                        aria-label="Delete note" title="Delete note"
                                     >
                                         <span class="i-ph-trash text-sm"></span>
                                     </button>
@@ -481,14 +481,14 @@
                                         :href="link.url" 
                                         target="_blank" 
                                         rel="noopener"
-                                        class="opacity-0 group-hover:opacity-100 px-2 py-1 text-xs text-blue-400 hover:text-blue-300 bg-blue-500/10 rounded transition-all"
+                                        class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 px-2 py-1 text-xs text-blue-400 hover:text-blue-300 bg-blue-500/10 rounded transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                     >
                                         Open
                                     </a>
                                     <button 
                                         @click="handleDeleteLink(link.id)" 
-                                        class="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-all p-1"
-                                        title="Delete link"
+                                        class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 text-red-400 hover:text-red-300 transition-all p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+                                        aria-label="Delete link" title="Delete link"
                                     >
                                         <span class="i-ph-trash text-sm"></span>
                                     </button>
