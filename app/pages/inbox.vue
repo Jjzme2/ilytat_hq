@@ -42,12 +42,12 @@
                          No messages found.
                      </div>
                      <!-- Message Items -->
-                     <div 
+                     <button
                         v-else
                         v-for="message in messages" 
                         :key="message.id"
                         @click="selectMessage(message)"
-                        class="p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors group"
+                        class="w-full text-left p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:bg-white/10 focus-visible:ring-2 focus-visible:ring-blue-500/50"
                         :class="{'bg-blue-500/5 border-l-2 border-l-blue-500': selectedMessage?.id === message.id}"
                      >
                         <div class="flex justify-between items-start mb-1">
@@ -59,7 +59,7 @@
                         <p class="text-xs text-zinc-500 line-clamp-2 mt-1">
                             {{ message.body }}
                         </p>
-                     </div>
+                     </button>
                  </div>
             </div>
 
@@ -78,10 +78,10 @@
                                 </div>
                             </div>
                             <div class="flex gap-2 text-zinc-500">
-                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white" title="Archive">
+                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:bg-white/10" title="Archive" aria-label="Archive message">
                                     <span class="i-ph-archive"></span>
                                 </button>
-                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white" title="Delete">
+                                <button class="p-2 hover:bg-white/5 rounded-lg transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:bg-white/10" title="Delete" aria-label="Delete message">
                                     <span class="i-ph-trash"></span>
                                 </button>
                             </div>
