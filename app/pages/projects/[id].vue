@@ -317,9 +317,9 @@
                                     </form>
 
                                     <!-- Subtasks -->
-                                    <div v-if="getSubtasks(task.id).length > 0" class="mt-3 ml-8 space-y-2 border-l-2 border-zinc-800 pl-3">
+                                    <div v-if="(subtasksByParent.get(task.id) || []).length > 0" class="mt-3 ml-8 space-y-2 border-l-2 border-zinc-800 pl-3">
                                         <div 
-                                            v-for="sub in getSubtasks(task.id)" 
+                                            v-for="sub in subtasksByParent.get(task.id) || []"
                                             :key="sub.id" 
                                             class="group/sub flex items-center gap-2"
                                         >
@@ -697,7 +697,21 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt: Use a pre-computed map for O(1) lookups instead of O(N) array filtering in the render loop.
+// This prevents O(N*M) rendering bottlenecks for subtasks.
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            if (!map.has(t.parentTaskId)) {
+                map.set(t.parentTaskId, []);
+            }
+            map.get(t.parentTaskId)!.push(t);
+        }
+    }
+    return map;
+});
 
 // --- Init ---
 onMounted(async () => {
