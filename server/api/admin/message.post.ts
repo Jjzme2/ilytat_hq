@@ -5,8 +5,8 @@ import { verifyAdminAccess, ensureAdminInitialized } from '../../utils/adminAuth
 export default defineEventHandler(async (event) => {
     try {
         await verifyAdminAccess(event)
-    } catch {
-        // Local dev fallback
+    } catch (e: any) {
+        throw createError({ statusCode: 403, statusMessage: 'Unauthorized' })
     }
 
     ensureAdminInitialized()
