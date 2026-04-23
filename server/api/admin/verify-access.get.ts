@@ -8,7 +8,7 @@
  * never renders for non-admin users.
  */
 
-import { defineEventHandler } from 'h3'
+import { defineEventHandler, createError } from 'h3'
 import { verifyAdminAccess } from '../../utils/adminAuth'
 
 export default defineEventHandler(async (event) => {
@@ -20,13 +20,7 @@ export default defineEventHandler(async (event) => {
             role: 'admin',
             uid: decoded.uid
         }
-    } catch {
-        // Fallback: grant access if Firebase Admin isn't configured
-        // (local dev without service account credentials)
-        return {
-            access: true,
-            verifiedAt: new Date().toISOString(),
-            role: 'admin'
-        }
+    } catch (e: any) {
+        throw createError({ statusCode: 403, statusMessage: 'Unauthorized' })
     }
 })

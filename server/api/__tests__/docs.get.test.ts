@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { verifyAdminToken } from '../../utils/adminAuth'
 
 // Mock AWS SDK
 const sendMock = vi.fn().mockResolvedValue({ Contents: [] })
@@ -21,7 +22,6 @@ const createError = vi.fn((err) => err)
 const setResponseHeader = vi.fn()
 const sendStream = vi.fn()
 const defineEventHandler = vi.fn((handler) => handler)
-const verifyAdminToken = vi.fn()
 
 vi.stubGlobal('useRuntimeConfig', useRuntimeConfig)
 vi.stubGlobal('getQuery', getQuery)
@@ -29,7 +29,11 @@ vi.stubGlobal('createError', createError)
 vi.stubGlobal('defineEventHandler', defineEventHandler)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 vi.stubGlobal('sendStream', sendStream)
-vi.stubGlobal('verifyAdminToken', verifyAdminToken)
+// Instead of stubbing global, mock the module
+vi.mock('../../utils/adminAuth', () => ({
+  verifyAdminToken: vi.fn()
+}));
+
 
 describe('GET /api/docs', () => {
   let docsGetHandler: any
