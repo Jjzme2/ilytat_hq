@@ -101,6 +101,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { documentTemplates, DocumentTemplateModel } from '../../../config/documentTemplates';
+import { sanitizeHtml } from '../../../utils/sanitize';
 
 
 const props = defineProps<{
@@ -126,7 +127,7 @@ const previewContent = computed(() => {
         ? selectedTemplate.value.content 
         : JSON.stringify(selectedTemplate.value.content, null, 2);
         
-    return DocumentFactory.compile(content, formData.value);
+    return sanitizeHtml(DocumentFactory.compile(content, formData.value));
 });
 
 // Methods
