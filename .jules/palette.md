@@ -1,0 +1,3 @@
+## 2024-04-28 - Semantic Buttons for Clickable Lists
+**Learning:** Found a pattern where non-semantic elements (`<div>` and `<li>`) were used with `@click` directives to create interactive list items (e.g., active projects, recent messages on the dashboard). This breaks keyboard accessibility as these elements don't naturally receive focus or respond to keyboard activation (Enter/Space).
+**Action:** Always use semantic `<button>` elements for actionable list items. When converting block-level items, apply utility classes like `w-full text-left` to maintain the visual layout, and add `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary` to ensure clear focus indicators for keyboard users.
