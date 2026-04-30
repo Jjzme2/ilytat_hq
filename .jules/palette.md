@@ -1,0 +1,3 @@
+## 2026-04-30 - Actionable List Items Accessibility
+**Learning:** Found that custom actionable list items (like inbox messages or active project blocks) built using `div` or `li` with `@click` handlers break keyboard navigation because they are not focusable by default and lack explicit semantic roles.
+**Action:** Always refactor these custom actionable items to use a semantic `<button>` block-level element. Ensure elements contain classes like `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color]` to maintain visual consistency while providing necessary accessibility affordances like clear focus indicators.
