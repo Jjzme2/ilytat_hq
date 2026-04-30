@@ -697,7 +697,20 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt: Cache subtasks grouped by parentTaskId to replace O(N^2) array.filter lookups in template rendering with O(1) Map lookups
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            const group = map.get(task.parentTaskId) || [];
+            group.push(task);
+            map.set(task.parentTaskId, group);
+        }
+    }
+    return map;
+});
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || [];
 
 // --- Init ---
 onMounted(async () => {
