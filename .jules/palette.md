@@ -1,0 +1,3 @@
+## 2026-05-04 - Keyboard Accessibility on Hover-Reveal Elements
+**Learning:** Hover-reveal patterns (e.g. `opacity-0 group-hover:opacity-100`) completely hide interactive elements from keyboard-only users who navigate via Tab. Simply adding `focus-visible` to the hidden element isn't always enough if the hidden state is tied to a container hover.
+**Action:** Always pair `opacity-0 group-hover:opacity-100` on elements with `focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2`. For the container holding these elements, add `focus-within:opacity-100` so that tabbing into the hidden elements reveals the container appropriately. Also ensure icon-only buttons receive an `aria-label`.
