@@ -1,0 +1,3 @@
+## 2024-05-08 - Keyboard Accessibility for Hover-Revealed Actions
+**Learning:** Actions hidden behind `opacity-0 group-hover:opacity-100` are completely inaccessible to keyboard users because tabbing to them does not trigger the hover state, leaving them invisible while focused.
+**Action:** Always add `focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2` to the interactable elements themselves. If the elements are inside an overlay container that is hidden on hover, add `focus-within:opacity-100` to the container so it becomes visible when any of its children receive focus. Include `aria-label` for screen readers on icon-only buttons.
