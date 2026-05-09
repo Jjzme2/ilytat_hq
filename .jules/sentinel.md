@@ -6,3 +6,7 @@
 **Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
 **Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
 **Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+## 2025-05-09 - Authorization bypass in API
+**Vulnerability:** Admin API endpoints in server/api/admin/ had empty catch blocks swallowing verifyAdminAccess errors for local dev fallback.
+**Learning:** Try/catch blocks swallowing auth errors create critical authorization bypass vulnerabilities.
+**Prevention:** Never catch and swallow authorization exceptions for local development. Always ensure proper propagation of auth errors.
