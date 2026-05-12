@@ -1,3 +1,6 @@
 ## 2026-02-12 - O(N^2) Command Registration
 **Learning:** The command palette used `array.find()` to prevent duplicates during registration. Since commands are registered one by one in a loop (especially from quick launch links), this created an O(N^2) initialization bottleneck.
 **Action:** Always use a `Set<string>` for ID tracking when registering items in a potentially large list, ensuring O(1) lookup and O(N) total initialization time.
+## 2026-05-12 - O(N^2) Bottleneck in Vue Template Rendering
+**Learning:** In Vue, rendering nested hierarchies (like tasks with subtasks) using an inline or computed `.filter()` operation inside a loop causes an O(N^2) iteration bottleneck. Because the filter creates a new array reference on each call, this can cause excessive Vue re-renders and increased garbage collection overhead even for components that haven't explicitly changed.
+**Action:** Instead of inline or looped filtering, proactively compute a `Map` that groups objects by their relation (e.g. `parentTaskId`) in an O(N) pass. In templates or computed getters, use O(1) map lookups and always provide a static fallback object (e.g., `const EMPTY_ARR = []`) when no matches are found, thereby avoiding dynamic allocation and reactivity thrashing.
