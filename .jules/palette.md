@@ -1,0 +1,3 @@
+## 2024-05-12 - Replaced actionable Divs/Lis with semantic Buttons
+**Learning:** Found several clickable `<div>` and `<li>` items acting as selectors/navigation without native keyboard support, which breaks accessibility standards in Dashboard and Inbox components. When converting block-level divs to buttons, it's critical to add `w-full text-left` to maintain the existing layout and avoid centering issues, while adding `focus-visible:ring-2` to provide clear visual feedback during keyboard navigation.
+**Action:** Always prefer native interactive elements like `<button>` over generic tags like `<div>` or `<li>` with `@click`. Append `w-full text-left` to generic button elements acting as block containers, and ensure a clear focus indicator is visible for keyboard users.
