@@ -695,9 +695,25 @@ const tabs = computed(() => [
     { id: 'links', label: 'Links', count: quickLinks.value.length }
 ]);
 
+const EMPTY_ARRAY: Task[] = [];
+
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            let list = map.get(t.parentTaskId);
+            if (!list) {
+                list = [];
+                map.set(t.parentTaskId, list);
+            }
+            list.push(t);
+        }
+    }
+    return map;
+});
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || EMPTY_ARRAY;
 
 // --- Init ---
 onMounted(async () => {
