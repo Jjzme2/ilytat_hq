@@ -51,7 +51,14 @@ export default defineEventHandler(async (event) => {
 
         // Use the provided key or fallback to the original filename
         const keyField = formData.find(f => f.name === 'key');
-        const key = keyField?.data?.toString() || file.filename || `upload-${Date.now()}`;
+        const rawKey = keyField?.data?.toString() || file.filename || `upload-${Date.now()}`;
+
+        // Sanitize the key to prevent path traversal outside intended S3 boundaries
+        // Allow forward slashes for S3 prefixes/folders, but prevent directory traversal ".."
+        const key = rawKey
+            .replace(/^[\/\\]+/, '') // Remove leading slashes to keep relative to bucket root
+            .replace(/\.\.[\/\\]/g, '') // Remove parent directory jumps
+            .replace(/\.\.$/, ''); // Remove trailing parent directory jumps
 
         const command = new PutObjectCommand({
             Bucket: bucket,
