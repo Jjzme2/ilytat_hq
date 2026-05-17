@@ -10,6 +10,7 @@
  */
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { verifyAdminToken } from '../utils/adminAuth';
+import { sanitizeKey } from '../utils/sanitizeKey';
 
 let s3: S3Client | null = null;
 
@@ -51,7 +52,8 @@ export default defineEventHandler(async (event) => {
 
         // Use the provided key or fallback to the original filename
         const keyField = formData.find(f => f.name === 'key');
-        const key = keyField?.data?.toString() || file.filename || `upload-${Date.now()}`;
+        let key = keyField?.data?.toString() || file.filename || `upload-${Date.now()}`;
+        key = sanitizeKey(key);
 
         const command = new PutObjectCommand({
             Bucket: bucket,

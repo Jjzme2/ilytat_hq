@@ -8,6 +8,7 @@
  */
 import { S3Client, ListObjectsV2Command, GetObjectCommand } from '@aws-sdk/client-s3';
 import { verifyAdminToken } from '../utils/adminAuth';
+import { sanitizeKey } from '../utils/sanitizeKey';
 
 // Lazy-initialised client (created once per cold start)
 let s3: S3Client | null = null;
@@ -43,7 +44,8 @@ export default defineEventHandler(async (event) => {
     // For now, we allow unauthenticated access to specific keys to support <img> tags in the frontend.
     if (query.key && typeof query.key === 'string') {
         try {
-            const command = new GetObjectCommand({ Bucket: bucket, Key: query.key });
+            const sanitizedKey = sanitizeKey(query.key);
+            const command = new GetObjectCommand({ Bucket: bucket, Key: sanitizedKey });
             const response = await client.send(command);
 
             // Stream the body back to the client
@@ -69,7 +71,7 @@ export default defineEventHandler(async (event) => {
     await verifyAdminToken(event);
 
     try {
-        const prefix = typeof query.prefix === 'string' ? query.prefix : undefined;
+        const prefix = typeof query.prefix === 'string' ? sanitizeKey(query.prefix) : undefined;
         const command = new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix });
         const response = await client.send(command);
 
