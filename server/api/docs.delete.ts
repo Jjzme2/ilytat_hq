@@ -8,6 +8,7 @@
  */
 import { S3Client, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { verifyAdminToken } from '../utils/adminAuth';
+import { sanitizeKey } from '../utils/sanitizeKey';
 
 let s3: S3Client | null = null;
 
@@ -43,8 +44,10 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, statusMessage: 'Missing "key" query parameter' });
     }
 
+    const sanitizedKey = sanitizeKey(key);
+
     try {
-        const command = new DeleteObjectCommand({ Bucket: bucket, Key: key });
+        const command = new DeleteObjectCommand({ Bucket: bucket, Key: sanitizedKey });
         await client.send(command);
 
         return { success: true, deletedKey: key };
