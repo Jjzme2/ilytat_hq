@@ -29,7 +29,8 @@
     "vue": "^3.5.28",
     "vue-router": "^4.6.4",
     "vuefire": "^3.2.2",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "h3": "^1.11.1"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",
