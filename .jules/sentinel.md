@@ -6,3 +6,7 @@
 **Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
 **Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
 **Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+## 2024-05-23 - [Sanitize HTML]
+**Vulnerability:** XSS vulnerability through `v-html` and raw string interpolations in HTML templates.
+**Learning:** Usage of `v-html` and dynamic string insertion without sanitization risks cross-site scripting vulnerabilities.
+**Prevention:** Use `isomorphic-dompurify` to sanitize HTML output in Vue/Nuxt files (with SSR in mind).
