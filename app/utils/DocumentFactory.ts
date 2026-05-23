@@ -1,3 +1,5 @@
+import DOMPurify from 'isomorphic-dompurify';
+
 export class DocumentFactory {
     /**
      * Extracts variable names from a template string.
@@ -45,7 +47,7 @@ export class DocumentFactory {
                 </style>
             </head>
             <body>
-                ${content}
+                ${DOMPurify.sanitize(content)}
                 <script>
                     window.onload = () => {
                         window.print();
