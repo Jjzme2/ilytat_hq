@@ -1,3 +1,6 @@
 ## 2026-02-12 - O(N^2) Command Registration
 **Learning:** The command palette used `array.find()` to prevent duplicates during registration. Since commands are registered one by one in a loop (especially from quick launch links), this created an O(N^2) initialization bottleneck.
 **Action:** Always use a `Set<string>` for ID tracking when registering items in a potentially large list, ensuring O(1) lookup and O(N) total initialization time.
+## 2025-02-20 - [O(N^2) Array Filtering in Vue Templates]
+**Learning:** Found a severe performance bottleneck where `Array.prototype.filter()` was being called inside a `v-for` loop or a highly reactive context (`getSubtasks(parentId)`) in `app/pages/projects/[id].vue`. Because it returned a new array reference every time, it forced unnecessary Vue child re-renders, and because it ran `O(N)` times for `N` parent items, it created an `O(N^2)` rendering bottleneck.
+**Action:** Always pre-compute grouped data relationships (like subtasks mapped to parents) in a single `computed` property using a `Map` (`O(N)` setup), and do `O(1)` lookups in the template. Return a static `EMPTY_ARRAY` constant if the map lookup misses to maintain referential stability and prevent re-renders.
