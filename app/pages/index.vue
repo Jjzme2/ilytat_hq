@@ -10,6 +10,7 @@
         <button 
             @click="openCommandPalette"
             class="px-4 py-2 bg-accent-primary text-white rounded-lg hover:bg-accent-secondary transition-colors shadow-lg shadow-accent-primary/20"
+            aria-label="Open Command Palette for Quick Actions"
         >
             Quick Action
         </button>
