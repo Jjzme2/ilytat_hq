@@ -1,0 +1,3 @@
+## 2026-05-27 - Accessible Custom UI Toggles
+**Learning:** Custom toggle buttons built with `div` or generic `button` tags fail screen reader interpretation without explicit `role="switch"` and `aria-checked` states. Additionally, using `focus:` styles for keyboard navigation creates lingering focus rings after mouse clicks, degrading the mouse user experience.
+**Action:** Always apply `role="switch"`, dynamic `aria-checked`, and explicit `aria-labelledby`/`aria-describedby` to custom toggles. Use `focus-visible:` variants (e.g. `focus-visible:ring-2`) exclusively for interactive element focus states to ensure keyboard accessibility without penalizing mouse users.
