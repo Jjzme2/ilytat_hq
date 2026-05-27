@@ -92,7 +92,7 @@
                     <div class="flex-1 p-8 overflow-y-auto">
                         <div class="prose prose-invert prose-sm max-w-none text-zinc-300">
                             <!-- Safely rendering HTML content or text -->
-                            <div v-html="selectedMessage.body"></div>
+                            <div v-html="DOMPurify.sanitize(selectedMessage.body)"></div>
                         </div>
                     </div>
 
@@ -125,6 +125,7 @@
 import { ref, onMounted } from 'vue';
 import { InboxMessage } from '~/models/InboxMessage';
 import { useFirestoreRepository } from '~/composables/useFirestoreRepository';
+import DOMPurify from 'isomorphic-dompurify';
 import { useCurrentUser } from 'vuefire';
 import { orderBy, where } from 'firebase/firestore';
 
