@@ -697,7 +697,26 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt Performance Optimization:
+// Group subtasks by parentTaskId in a single O(N) pass.
+// Prevents O(N^2) re-renders when calling getSubtasks inside v-for loops.
+const subtasksMap = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            let list = map.get(t.parentTaskId);
+            if (!list) {
+                list = [];
+                map.set(t.parentTaskId, list);
+            }
+            list.push(t);
+        }
+    }
+    return map;
+});
+
+const getSubtasks = (parentId: string) => subtasksMap.value.get(parentId) || [];
 
 // --- Init ---
 onMounted(async () => {
