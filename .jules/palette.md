@@ -1,0 +1,3 @@
+## 2024-05-18 - Improve accessibility of Custom Toggles
+**Learning:** Custom UI toggles (like those created with `<div>` or `<button>`) must act as native switches to screen readers. Relying solely on visual changes leaves users relying on assistive tech completely confused. Additionally, using standard `focus:` classes often leaves a persistent focus ring after mouse clicks, which is a common UX complaint.
+**Action:** Always add `role="switch"`, dynamically bind `:aria-checked`, and link custom toggles to their label and description using `aria-labelledby` and `aria-describedby`. For focus indicators on interactive elements that can be clicked, prefer `focus-visible:` classes over `focus:` to only show rings during keyboard navigation.
