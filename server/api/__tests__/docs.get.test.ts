@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+vi.mock('../../utils/adminAuth', () => ({
+  ensureAdminInitialized: vi.fn(),
+  verifyAdminToken: vi.fn()
+}))
+
+
 // Mock AWS SDK
 const sendMock = vi.fn().mockResolvedValue({ Contents: [] })
 
@@ -21,7 +27,7 @@ const createError = vi.fn((err) => err)
 const setResponseHeader = vi.fn()
 const sendStream = vi.fn()
 const defineEventHandler = vi.fn((handler) => handler)
-const verifyAdminToken = vi.fn()
+
 
 vi.stubGlobal('useRuntimeConfig', useRuntimeConfig)
 vi.stubGlobal('getQuery', getQuery)
@@ -29,7 +35,7 @@ vi.stubGlobal('createError', createError)
 vi.stubGlobal('defineEventHandler', defineEventHandler)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 vi.stubGlobal('sendStream', sendStream)
-vi.stubGlobal('verifyAdminToken', verifyAdminToken)
+import { verifyAdminToken } from '../../utils/adminAuth'
 
 describe('GET /api/docs', () => {
   let docsGetHandler: any
@@ -52,7 +58,7 @@ describe('GET /api/docs', () => {
   })
 
   it('should call verifyAdminToken to ensure authentication', async () => {
-    const event = { context: {} } as any
+    const event = { context: {}, node: { req: { headers: {} } } } as any
 
     await docsGetHandler(event)
 
@@ -63,7 +69,7 @@ describe('GET /api/docs', () => {
     const error = { statusCode: 401, statusMessage: 'No auth token provided' }
     verifyAdminToken.mockRejectedValueOnce(error)
 
-    const event = { context: {} } as any
+    const event = { context: {}, node: { req: { headers: {} } } } as any
 
     await expect(docsGetHandler(event)).rejects.toEqual(error)
   })
