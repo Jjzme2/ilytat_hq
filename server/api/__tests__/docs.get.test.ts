@@ -21,7 +21,6 @@ const createError = vi.fn((err) => err)
 const setResponseHeader = vi.fn()
 const sendStream = vi.fn()
 const defineEventHandler = vi.fn((handler) => handler)
-const verifyAdminToken = vi.fn()
 
 vi.stubGlobal('useRuntimeConfig', useRuntimeConfig)
 vi.stubGlobal('getQuery', getQuery)
@@ -29,7 +28,11 @@ vi.stubGlobal('createError', createError)
 vi.stubGlobal('defineEventHandler', defineEventHandler)
 vi.stubGlobal('setResponseHeader', setResponseHeader)
 vi.stubGlobal('sendStream', sendStream)
-vi.stubGlobal('verifyAdminToken', verifyAdminToken)
+
+const verifyAdminToken = vi.fn()
+vi.mock('../../utils/adminAuth', () => ({
+  verifyAdminToken: (...args: any[]) => verifyAdminToken(...args)
+}))
 
 describe('GET /api/docs', () => {
   let docsGetHandler: any
