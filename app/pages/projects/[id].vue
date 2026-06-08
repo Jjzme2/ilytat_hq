@@ -696,8 +696,21 @@ const tabs = computed(() => [
 ]);
 
 // --- Computed ---
+// ⚡ Bolt: Prevent unnecessary re-renders with static empty array for missing subtasks
+const EMPTY_TASKS: Task[] = [];
+// ⚡ Bolt: Replaces O(n^2) nested loop filter with O(n) hash map for subtask grouping
+const tasksByParentId = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            if (!map.has(task.parentTaskId)) map.set(task.parentTaskId, []);
+            map.get(task.parentTaskId)!.push(task);
+        }
+    }
+    return map;
+});
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+const getSubtasks = (parentId: string) => tasksByParentId.value.get(parentId) || EMPTY_TASKS;
 
 // --- Init ---
 onMounted(async () => {
