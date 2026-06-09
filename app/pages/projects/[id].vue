@@ -697,7 +697,22 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt Optimization: Group subtasks by parent in a single O(N) pass to avoid O(N^2) filtering during template rendering.
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            if (!map.has(t.parentTaskId)) map.set(t.parentTaskId, []);
+            map.get(t.parentTaskId)!.push(t);
+        }
+    }
+    return map;
+});
+
+// ⚡ Bolt Optimization: Use a static empty array fallback to prevent generating new array references on every render, avoiding unnecessary child re-renders.
+const EMPTY_SUBTASKS: Task[] = [];
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || EMPTY_SUBTASKS;
 
 // --- Init ---
 onMounted(async () => {
