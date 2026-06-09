@@ -1,13 +1,19 @@
-import { defineEventHandler } from 'h3';
+import { defineEventHandler, createError } from 'h3';
 import { runMigration } from '../../../AI/Migrations/20260210_InitialSeed';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
-import { ensureAdminInitialized } from '../../utils/adminAuth';
+import { ensureAdminInitialized, verifyAdminAccess } from '../../utils/adminAuth';
 
 // Initialize Firebase Admin SDK
 // This runs on the server (Nitro)
 
 export default defineEventHandler(async (event) => {
+    try {
+        await verifyAdminAccess(event);
+    } catch (e: any) {
+        throw createError({ statusCode: 403, statusMessage: 'Unauthorized' });
+    }
+
     ensureAdminInitialized();
 
     try {
@@ -18,8 +24,7 @@ export default defineEventHandler(async (event) => {
     } catch (e: any) {
         return {
             success: false,
-            error: e.message,
-            stack: e.stack
+            error: e.message
         };
     }
 });
