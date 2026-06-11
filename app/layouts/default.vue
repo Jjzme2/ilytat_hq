@@ -9,7 +9,7 @@
     <!-- Top Bar: Logo, Search, Profile -->
     <header class="h-14 flex items-center justify-between px-4 md:px-6 bg-primary border-b border-border shrink-0">
       <!-- Left: Logo -->
-      <NuxtLink to="/" class="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
+      <NuxtLink to="/" class="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:outline-none rounded" aria-label="Go to Dashboard">
         <img v-if="tenant?.logo" :src="tenant.logo" alt="Company Logo" class="h-8 w-auto object-contain" />
         <span
           v-else
@@ -20,7 +20,8 @@
 
       <!-- Center: Search / Command Palette Trigger -->
       <button @click="openCommandPalette"
-        class="flex items-center gap-2 px-3 py-1.5 text-sm text-text-tertiary hover:text-text-secondary bg-secondary hover:bg-secondary/80 border border-border rounded-lg transition-colors max-w-xs w-full md:w-72">
+        aria-label="Open Command Palette"
+        class="flex items-center gap-2 px-3 py-1.5 text-sm text-text-tertiary hover:text-text-secondary bg-secondary hover:bg-secondary/80 border border-border rounded-lg transition-colors max-w-xs w-full md:w-72 focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:outline-none">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24"
           stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -34,7 +35,8 @@
       <!-- Right: Theme Toggle + Profile Badge -->
       <div class="flex items-center gap-3 shrink-0">
         <button @click="themeStore.toggleTheme"
-          class="p-1.5 rounded-lg hover:bg-secondary text-text-secondary transition-colors" title="Toggle Theme">
+          aria-label="Toggle Theme"
+          class="p-1.5 rounded-lg hover:bg-secondary text-text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:outline-none" title="Toggle Theme">
           <svg v-if="themeStore.isDark" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
             viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -47,7 +49,7 @@
           </svg>
         </button>
 
-        <NuxtLink to="/settings" class="flex items-center gap-2 hover:opacity-80 transition-opacity group">
+        <NuxtLink to="/settings" class="flex items-center gap-2 hover:opacity-80 transition-opacity group focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:outline-none rounded-full" aria-label="Go to Profile Settings">
           <div
             class="w-8 h-8 rounded-full bg-accent-primary flex items-center justify-center text-white text-sm font-bold group-hover:ring-2 ring-accent-secondary transition-all">
             JJ
