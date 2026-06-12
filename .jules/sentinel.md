@@ -6,3 +6,8 @@
 **Vulnerability:** The `server/api/docs.get.ts` endpoint proxied requests to Cloudflare R2 without any authentication or authorization checks.
 **Learning:** Server-side API routes that act as proxies to external storage must always validate authentication before forwarding requests. Relying on obfuscated URLs is not security.
 **Prevention:** Always add `verifyAdminToken` or equivalent middleware at the start of any server-side API handler that accesses sensitive data.
+
+## 2024-06-12 - [Unauthenticated Admin Endpoint & Information Leak]
+**Vulnerability:** The `/api/admin/seed` endpoint lacked authentication and authorization, allowing anyone to execute the seed operation. Furthermore, the error handler leaked internal server information by returning `e.stack` to the client.
+**Learning:** Security checks (`verifyAdminAccess`) must be explicitly applied at the start of all admin endpoint handlers. Error handlers should be sanitized to remove internal details like stack traces.
+**Prevention:** Always verify incoming request tokens and user roles in sensitive API routes. Never expose `e.stack` or raw stack traces in error responses sent to the client.
