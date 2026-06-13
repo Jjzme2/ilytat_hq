@@ -697,7 +697,22 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt: Pre-compute subtasks map in O(N) instead of filtering O(N) per parent in template (O(N^2))
+const subtasksByParentId = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            const list = map.get(task.parentTaskId) || [];
+            list.push(task);
+            map.set(task.parentTaskId, list);
+        }
+    }
+    return map;
+});
+// ⚡ Bolt: Shared empty array prevents new references on every render when a task has no subtasks
+const EMPTY_SUBTASKS: Task[] = [];
+const getSubtasks = (parentId: string) => subtasksByParentId.value.get(parentId) || EMPTY_SUBTASKS;
 
 // --- Init ---
 onMounted(async () => {
