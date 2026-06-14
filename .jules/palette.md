@@ -1,0 +1,3 @@
+## 2026-06-14 - Improve UI Toggle Accessibility
+**Learning:** Implementing custom toggle switches in Vue requires explicit `role="switch"` and dynamic `aria-checked` attributes, alongside explicit ID-linking via `aria-labelledby` and `aria-describedby` to ensure screen readers can announce their state and purpose. Additionally, replacing `focus:` states with `focus-visible:` prevents lingering visual focus rings after mouse clicks while maintaining keyboard accessibility.
+**Action:** Use `role="switch"`, `aria-checked`, and `focus-visible:` utilities consistently for all custom toggle components.
