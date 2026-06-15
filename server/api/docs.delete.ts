@@ -43,11 +43,14 @@ export default defineEventHandler(async (event) => {
         throw createError({ statusCode: 400, statusMessage: 'Missing "key" query parameter' });
     }
 
+    // Sanitize key to prevent path traversal
+    const safeKey = key.split('/').filter(p => p && p !== '..' && p !== '.').join('/');
+
     try {
-        const command = new DeleteObjectCommand({ Bucket: bucket, Key: key });
+        const command = new DeleteObjectCommand({ Bucket: bucket, Key: safeKey });
         await client.send(command);
 
-        return { success: true, deletedKey: key };
+        return { success: true, deletedKey: safeKey };
     } catch (err: any) {
         throw createError({ statusCode: 500, statusMessage: err.message });
     }

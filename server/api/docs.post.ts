@@ -53,9 +53,12 @@ export default defineEventHandler(async (event) => {
         const keyField = formData.find(f => f.name === 'key');
         const key = keyField?.data?.toString() || file.filename || `upload-${Date.now()}`;
 
+        // Sanitize key to prevent path traversal
+        const safeKey = key.split('/').filter(p => p && p !== '..' && p !== '.').join('/');
+
         const command = new PutObjectCommand({
             Bucket: bucket,
-            Key: key,
+            Key: safeKey,
             Body: file.data,
             ContentType: file.type || 'application/octet-stream',
         });
@@ -64,7 +67,7 @@ export default defineEventHandler(async (event) => {
 
         return {
             success: true,
-            key,
+            key: safeKey,
             size: file.data.length,
             contentType: file.type || 'application/octet-stream'
         };

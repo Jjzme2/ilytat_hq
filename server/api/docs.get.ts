@@ -43,7 +43,10 @@ export default defineEventHandler(async (event) => {
     // For now, we allow unauthenticated access to specific keys to support <img> tags in the frontend.
     if (query.key && typeof query.key === 'string') {
         try {
-            const command = new GetObjectCommand({ Bucket: bucket, Key: query.key });
+            // Sanitize key to prevent path traversal
+            const safeKey = query.key.split('/').filter(p => p && p !== '..' && p !== '.').join('/');
+
+            const command = new GetObjectCommand({ Bucket: bucket, Key: safeKey });
             const response = await client.send(command);
 
             // Stream the body back to the client
@@ -69,7 +72,7 @@ export default defineEventHandler(async (event) => {
     await verifyAdminToken(event);
 
     try {
-        const prefix = typeof query.prefix === 'string' ? query.prefix : undefined;
+        const prefix = typeof query.prefix === 'string' ? query.prefix.split('/').filter(p => p && p !== '..' && p !== '.').join('/') : undefined;
         const command = new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix });
         const response = await client.send(command);
 
