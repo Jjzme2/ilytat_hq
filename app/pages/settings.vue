@@ -83,12 +83,16 @@
                     <div class="space-y-4">
                         <div class="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
                             <div>
-                                <h3 class="text-sm font-medium text-white">Dark Mode</h3>
-                                <p class="text-xs text-zinc-400">Toggle application theme</p>
+                                <h3 id="dark-mode-label" class="text-sm font-medium text-white">Dark Mode</h3>
+                                <p id="dark-mode-desc" class="text-xs text-zinc-400">Toggle application theme</p>
                             </div>
                             <button 
                                 @click="themeStore.toggleTheme"
-                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-accent-primary focus:ring-offset-2 focus:ring-offset-zinc-900"
+                                role="switch"
+                                :aria-checked="themeStore.isDark"
+                                aria-labelledby="dark-mode-label"
+                                aria-describedby="dark-mode-desc"
+                                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
                                 :class="themeStore.isDark ? 'bg-accent-primary' : 'bg-zinc-700'"
                             >
                                 <span 
@@ -99,10 +103,16 @@
                         </div>
                          <div class="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
                             <div>
-                                <h3 class="text-sm font-medium text-white">Notifications</h3>
-                                <p class="text-xs text-zinc-400">Receive system alerts</p>
+                                <h3 id="notifications-label" class="text-sm font-medium text-white">Notifications</h3>
+                                <p id="notifications-desc" class="text-xs text-zinc-400">Receive system alerts</p>
                             </div>
-                            <button class="relative inline-flex h-6 w-11 items-center rounded-full bg-accent-primary transition-colors">
+                            <button
+                                role="switch"
+                                aria-checked="true"
+                                aria-labelledby="notifications-label"
+                                aria-describedby="notifications-desc"
+                                class="relative inline-flex h-6 w-11 items-center rounded-full bg-accent-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                            >
                                 <span class="inline-block h-4 w-4 transform translate-x-6 rounded-full bg-white transition-transform" />
                             </button>
                         </div>
