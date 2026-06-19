@@ -697,7 +697,22 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt Optimization: Replace O(N^2) .filter with O(N) map and O(1) lookups
+const subtasksMap = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            const list = map.get(task.parentTaskId) || [];
+            list.push(task);
+            map.set(task.parentTaskId, list);
+        }
+    }
+    return map;
+});
+// ⚡ Bolt Optimization: Return a static empty array to prevent unnecessary child re-renders
+const emptySubtasks: Task[] = [];
+const getSubtasks = (parentId: string) => subtasksMap.value.get(parentId) || emptySubtasks;
 
 // --- Init ---
 onMounted(async () => {
