@@ -697,7 +697,25 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt: Prevent O(N^2) bottlenecks when rendering hierarchical subtasks
+// Group tasks by their parentTaskId in a single O(N) pass, then use O(1) map lookups.
+// Returns a static empty array fallback to prevent child component re-renders.
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const t of tasks.value) {
+        if (!t.parentTaskId) continue;
+        const list = map.get(t.parentTaskId);
+        if (list) {
+            list.push(t);
+        } else {
+            map.set(t.parentTaskId, [t]);
+        }
+    }
+    return map;
+});
+const emptyArrayFallback: Task[] = [];
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || emptyArrayFallback;
 
 // --- Init ---
 onMounted(async () => {
