@@ -317,9 +317,9 @@
                                     </form>
 
                                     <!-- Subtasks -->
-                                    <div v-if="getSubtasks(task.id).length > 0" class="mt-3 ml-8 space-y-2 border-l-2 border-zinc-800 pl-3">
+                                    <div v-if="(subtasksMap.get(task.id) || EMPTY_ARRAY).length > 0" class="mt-3 ml-8 space-y-2 border-l-2 border-zinc-800 pl-3">
                                         <div 
-                                            v-for="sub in getSubtasks(task.id)" 
+                                            v-for="sub in subtasksMap.get(task.id) || EMPTY_ARRAY"
                                             :key="sub.id" 
                                             class="group/sub flex items-center gap-2"
                                         >
@@ -697,7 +697,20 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// Performance: Pre-compute subtasks to avoid O(N^2) filtering during template render
+const EMPTY_ARRAY: Task[] = [];
+const subtasksMap = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            const children = map.get(task.parentTaskId) || [];
+            children.push(task);
+            map.set(task.parentTaskId, children);
+        }
+    }
+    return map;
+});
 
 // --- Init ---
 onMounted(async () => {
