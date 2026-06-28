@@ -697,7 +697,21 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// Optimization: Pre-compute a map of subtasks by parent to avoid O(N^2) filtering in template loops
+const subtasksByParent = computed(() => {
+    const map = new Map<string, Task[]>();
+    for (const task of tasks.value) {
+        if (task.parentTaskId) {
+            const children = map.get(task.parentTaskId) || [];
+            children.push(task);
+            map.set(task.parentTaskId, children);
+        }
+    }
+    return map;
+});
+const EMPTY_TASK_ARRAY: Task[] = [];
+const getSubtasks = (parentId: string) => subtasksByParent.value.get(parentId) || EMPTY_TASK_ARRAY;
 
 // --- Init ---
 onMounted(async () => {
