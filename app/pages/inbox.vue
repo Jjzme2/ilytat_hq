@@ -91,8 +91,8 @@
                     <!-- Message Body -->
                     <div class="flex-1 p-8 overflow-y-auto">
                         <div class="prose prose-invert prose-sm max-w-none text-zinc-300">
-                            <!-- Safely rendering HTML content or text -->
-                            <div v-html="selectedMessage.body"></div>
+                            <!-- 🛡️ Sentinel: Sanitize user-provided message body to prevent XSS attacks -->
+                            <div v-html="sanitizeHtml(selectedMessage.body)"></div>
                         </div>
                     </div>
 
