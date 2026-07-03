@@ -697,7 +697,20 @@ const tabs = computed(() => [
 
 // --- Computed ---
 const topLevelTasks = computed(() => tasks.value.filter(t => !t.parentTaskId));
-const getSubtasks = (parentId: string) => tasks.value.filter(t => t.parentTaskId === parentId);
+
+// ⚡ Bolt Optimization: Replace O(N^2) `.filter()` in template with O(1) Map lookup
+const subtasksMap = computed(() => {
+    const map = new Map<string, typeof tasks.value>();
+    for (const t of tasks.value) {
+        if (t.parentTaskId) {
+            if (!map.has(t.parentTaskId)) map.set(t.parentTaskId, []);
+            map.get(t.parentTaskId)!.push(t);
+        }
+    }
+    return map;
+});
+const EMPTY_SUBTASKS: typeof tasks.value = [];
+const getSubtasks = (parentId: string) => subtasksMap.value.get(parentId) || EMPTY_SUBTASKS;
 
 // --- Init ---
 onMounted(async () => {
