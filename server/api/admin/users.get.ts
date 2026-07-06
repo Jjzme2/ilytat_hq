@@ -34,50 +34,74 @@ export default defineEventHandler(async (event) => {
             firestoreUsersMap.set(doc.id, doc.data())
         })
 
-        const enrichedUsers = await Promise.all(listResult.users.map(async user => {
+        // ⚡ Bolt: Group users needing employeeIds by tenantId to batch transactions
+        const usersToProcess = listResult.users.map(user => {
             const claims = user.customClaims || {}
             const firestoreData = firestoreUsersMap.get(user.uid) || {}
 
-            // Priority: Firestore > Claims > Default
-            const tenantId = firestoreData.tenantId || claims.tenantId || null
-            const role = claims.role || firestoreData.role || 'member'
-            let employeeId = firestoreData.employeeId || null
+            return {
+                user,
+                claims,
+                firestoreData,
+                tenantId: firestoreData.tenantId || claims.tenantId || null,
+                role: claims.role || firestoreData.role || 'member',
+                employeeId: firestoreData.employeeId || null
+            }
+        })
 
-            // Auto-assign employeeId if missing and we have a tenant
-            if (!employeeId && tenantId) {
+        const usersNeedingIdByTenant = new Map<string, typeof usersToProcess>()
+        for (const data of usersToProcess) {
+            if (!data.employeeId && data.tenantId) {
+                if (!usersNeedingIdByTenant.has(data.tenantId)) {
+                    usersNeedingIdByTenant.set(data.tenantId, [])
+                }
+                usersNeedingIdByTenant.get(data.tenantId)!.push(data)
+            }
+        }
+
+        // ⚡ Bolt: Execute one transaction per tenant to assign all required employeeIds
+        await Promise.all(
+            Array.from(usersNeedingIdByTenant.entries()).map(async ([tenantId, users]) => {
+                const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
+
                 try {
-                    const tenantMetaRef = db.collection('tenants').doc(tenantId).collection('metadata').doc('counters')
                     await db.runTransaction(async (transaction) => {
                         const metaDoc = await transaction.get(tenantMetaRef)
                         let nextId = 1
                         if (metaDoc.exists) {
                             nextId = (metaDoc.data()?.lastEmployeeId || 0) + 1
                         }
-                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId }, { merge: true })
 
-                        // Update user doc in transaction
-                        const userRef = db.collection('users').doc(user.uid)
-                        transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
-                        employeeId = nextId
+                        // Assign IDs and prepare updates
+                        users.forEach(data => {
+                            data.employeeId = nextId
+                            const userRef = db.collection('users').doc(data.user.uid)
+                            transaction.set(userRef, { employeeId: nextId, tenantId }, { merge: true })
+                            nextId++
+                        })
+
+                        // Update the counter once
+                        transaction.set(tenantMetaRef, { lastEmployeeId: nextId - 1 }, { merge: true })
                     })
                 } catch (err) {
-                    console.error(`Failed to auto-assign employeeId for ${user.uid}:`, err)
+                    console.error(`Failed to auto-assign employeeIds for tenant ${tenantId}:`, err)
                 }
-            }
+            })
+        )
 
-            return {
-                uid: user.uid,
-                email: user.email || '',
-                displayName: user.displayName || firestoreData.displayName || '',
-                role: role,
-                tenantId: tenantId,
-                employeeId: employeeId,
-                lastSignInTime: user.metadata.lastSignInTime || '',
-                creationTime: user.metadata.creationTime || '',
-                disabled: user.disabled,
-                forcePasswordReset: claims.forcePasswordReset || false,
-                photoURL: user.photoURL || firestoreData.photoURL || ''
-            }
+        // ⚡ Bolt: Map to final output format
+        const enrichedUsers = usersToProcess.map(data => ({
+            uid: data.user.uid,
+            email: data.user.email || '',
+            displayName: data.user.displayName || data.firestoreData.displayName || '',
+            role: data.role,
+            tenantId: data.tenantId,
+            employeeId: data.employeeId,
+            lastSignInTime: data.user.metadata.lastSignInTime || '',
+            creationTime: data.user.metadata.creationTime || '',
+            disabled: data.user.disabled,
+            forcePasswordReset: data.claims.forcePasswordReset || false,
+            photoURL: data.user.photoURL || data.firestoreData.photoURL || ''
         }))
 
         return enrichedUsers
