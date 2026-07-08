@@ -80,10 +80,11 @@
                     </button>
                     <button 
                         @click="handlePrint"
-                        class="p-1.5 rounded hover:bg-zinc-200 text-zinc-600 transition-colors"
+                        class="p-1.5 rounded hover:bg-zinc-200 text-zinc-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
                         title="Print"
+                        aria-label="Print Document"
                     >
-                        <span class="i-ph-printer w-4 h-4"></span>
+                        <span class="i-ph-printer w-4 h-4" aria-hidden="true"></span>
                     </button>
                  </div>
             </div>
